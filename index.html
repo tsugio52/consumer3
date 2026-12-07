@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費者の認知プロセス 第3回デモ：推論・態度・意思決定</title>
+<style>
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #eef2f7;
+  --navy: #1b365d;
+  --navy-light: #2b4c7e;
+  --accent: #d96b27;
+  --accent-soft: #fff3eb;
+  --teal: #1d7a74;
+  --teal-soft: #e6f4f3;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --text: #1e293b;
+  --muted: #5a6a82;
+  --border: #d5dde8;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 54, 93, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 24px 16px;
+  border-bottom: 4px solid var(--accent);
+}
+header .meta { font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.04em; }
+header h1 { margin: 4px 0 4px; font-size: 1.46rem; font-weight: 700; }
+header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: var(--surface); padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--navy);
+  padding: 9px 15px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;
+}
+.tab-btn:hover { background: #e1e8f2; }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+main { max-width: 1080px; margin: 22px auto 48px; padding: 0 18px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 10px; font-size: 1.18rem; color: var(--navy);
+  border-left: 4px solid var(--accent); padding-left: 10px;
+}
+.card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--navy-light); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  padding: 8px 14px; border-radius: 7px; cursor: pointer;
+  font-size: 0.88rem; font-weight: 600; transition: all 0.15s;
+}
+.btn:hover { background: var(--navy-light); }
+.btn.secondary { background: var(--surface); color: var(--navy); }
+.btn.secondary:hover { background: var(--surface-alt); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.accent:hover { background: #bf5a1c; }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.callout {
+  background: var(--surface-alt); border-left: 4px solid var(--navy);
+  padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.92rem;
+}
+.callout.accent { background: var(--accent-soft); border-left-color: var(--accent); }
+.callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+.callout.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; background: var(--surface-alt);
+  color: var(--navy); border: 1px solid var(--border);
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #f3c6a7; }
+.badge.teal { background: var(--teal-soft); color: var(--teal); border-color: #a9dad6; }
+.badge.danger { background: var(--danger-soft); color: var(--danger); border-color: #f2b8b5; }
+textarea, input[type="text"], input[type="number"], select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 7px; font-family: inherit; font-size: 0.92rem; background: #fff;
+}
+.svg-box {
+  background: #fbfcfe; border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; text-align: center; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--surface-alt); color: var(--navy); }
+.small { font-size: 0.84rem; color: var(--muted); }
+footer {
+  text-align: center; padding: 16px; color: var(--muted);
+  font-size: 0.82rem; border-top: 1px solid var(--border); background: var(--surface);
+}
+
+.prod-card {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.prod-card:hover { border-color: var(--navy); background: var(--surface-alt); }
+.prod-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.rate-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.rate-btn {
+  width: 34px; height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.rate-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stamp-card {
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+}
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+}
+.stamp-slot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.stamp-slot.filled {
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  color: #fff;
+}
+tr.elim td { color: #94a3b8; text-decoration: line-through; background: #f8fafc; }
+tr.win td { background: var(--teal-soft); font-weight: 700; color: var(--navy); }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">消費者の認知プロセス（3） ／ インタラクティブ体験デモ</div>
+  <h1>推論・態度・意思決定：情報から判断する</h1>
+  <p>無関係な属性＆想起の容易さ・精緻化見込みモデル（ELM）・選択ヒューリスティクス5方略・フレーミング＆合理性を体験</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="openTab('t1', this)">1. 体験1&amp;2：無関係な属性＆想起の容易さ</button>
+  <button class="tab-btn" onclick="openTab('t2', this)">2. 体験3：ELM 精緻化見込みモデル</button>
+  <button class="tab-btn" onclick="openTab('t3', this)">3. 選択ヒューリスティクス5方略</button>
+  <button class="tab-btn" onclick="openTab('t4', this)">4. フレーミング＆消費者の合理性</button>
+</nav>
+
+<main>
+  <!-- TAB 1 -->
+  <section id="t1" class="panel active">
+    <div class="card">
+      <h2>体験1：どちらのシャンプーを買う？（無関係な属性の効果）</h2>
+      <p>価格・洗浄力・うるおい成分はまったく同じ2つのシャンプー（架空）です。直感的にどちらを買いたいかクリックしてください。</p>
+      <div class="grid-2">
+        <div class="prod-card" id="sh-a" onclick="pickShampoo('A')">
+          <span class="badge">シャンプー A</span>
+          <table style="margin-top:8px;">
+            <tr><th>価格</th><td>600円</td></tr>
+            <tr><th>洗浄力</th><td>標準</td></tr>
+            <tr><th>うるおい成分</th><td>配合</td></tr>
+            <tr><th>特徴</th><td>—</td></tr>
+          </table>
+        </div>
+        <div class="prod-card" id="sh-b" onclick="pickShampoo('B')">
+          <span class="badge accent">シャンプー B</span>
+          <table style="margin-top:8px;">
+            <tr><th>価格</th><td>600円</td></tr>
+            <tr><th>洗浄力</th><td>標準</td></tr>
+            <tr><th>うるおい成分</th><td>配合</td></tr>
+            <tr><th>特徴</th><td><strong>「シルク配合」</strong><br><span class="small">※髪への効果はないと表示に小さく注記</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div id="sh-res"></div>
+    </div>
+
+    <div class="card">
+      <h2>体験2：好きな理由を「2つ」書く vs「8つ」書く（想起の容易さ・流暢性）</h2>
+      <p>よく使うコンビニを1つ思い浮かべて、まず理由を<strong>2つ</strong>書いて評価し、次にさらに6つ足して<strong>合計8つ</strong>にして再評価しましょう。</p>
+      <div class="grid-2">
+        <div>
+          <label><strong>① 好きな理由を2つ書く：</strong></label>
+          <textarea rows="2" placeholder="1. 家から近い　2. コーヒーがおいしい"></textarea>
+          <div class="small" style="margin-top:6px;">いまの「好き度」（1〜7）：</div>
+          <div class="rate-row" id="ease-r1"></div>
+        </div>
+        <div>
+          <label><strong>② さらに6つ書き足して合計8つに：</strong></label>
+          <textarea rows="3" placeholder="3. ... 4. ... 5. ... 6. ... 7. ... 8. ..."></textarea>
+          <div class="small" style="margin-top:6px;">8つひねり出した後の「好き度」（1〜7）：</div>
+          <div class="rate-row" id="ease-r2"></div>
+        </div>
+      </div>
+      <div id="ease-res" class="callout accent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="t2" class="panel">
+    <div class="card">
+      <h2>精緻化見込みモデル（ELM：Petty &amp; Cacioppo）シミュレータ</h2>
+      <p>受け手の<strong>「動機（個人的関連・重要性）」</strong>と<strong>「能力（時間・知識・集中）」</strong>を切り替えて、どちらのルートを通るか確認しましょう。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="elm-mot-btn" onclick="toggleElm('mot')">動機：高い（はい）</button>
+        <button class="btn active-mode" id="elm-abi-btn" onclick="toggleElm('abi')">能力：高い（はい）</button>
+      </div>
+      <div class="svg-box">
+        <svg id="elm-svg" viewBox="0 0 640 190" width="100%" style="max-width:640px;"></svg>
+      </div>
+      <div id="elm-desc" class="callout teal"></div>
+    </div>
+
+    <div class="card">
+      <h2>体験3：どちらのルート？（4つの場面を診断しよう）</h2>
+      <div id="elm-quiz"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="t3" class="panel">
+    <div class="card">
+      <h2>選択ヒューリスティクス・シミュレータ（スマホ選び5方略）</h2>
+      <p>4機種のスマホ（架空）から1台を選ぶとき、使うヒューリスティクス（方略）によって選ばれる機種がどう変わるか確かめましょう。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="ch-lex" onclick="setChoiceRule('lex')">① 辞書編纂型</button>
+        <button class="btn secondary" id="ch-eba" onclick="setChoiceRule('eba')">② 属性による排除</button>
+        <button class="btn secondary" id="ch-add" onclick="setChoiceRule('add')">③ 加算差型</button>
+        <button class="btn secondary" id="ch-con" onclick="setChoiceRule('con')">④ 連結型</button>
+        <button class="btn secondary" id="ch-dis" onclick="setChoiceRule('dis')">⑤ 分離型</button>
+      </div>
+
+      <table id="phone-tbl"></table>
+      <div id="ch-desc" class="callout accent"></div>
+    </div>
+
+    <div class="card">
+      <h3>Cialdini の承諾原理（周辺ルートの手がかり）</h3>
+      <div class="grid-3">
+        <div class="callout" style="margin:0;"><strong>返報性：</strong>試供品をもらうとお返ししたくなる</div>
+        <div class="callout" style="margin:0;"><strong>一貫性：</strong>いったん約束すると続けたくなる</div>
+        <div class="callout" style="margin:0;"><strong>希少性：</strong>「期間限定・残りわずか」が欲しくなる</div>
+        <div class="callout" style="margin:0;"><strong>社会的証明：</strong>「みんなが使っている」に安心する</div>
+        <div class="callout" style="margin:0;"><strong>好意：</strong>好きな人や親しみやすい人の頼みを聞く</div>
+        <div class="callout" style="margin:0;"><strong>権威：</strong>白衣の専門家や肩書きを信頼する</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="t4" class="panel">
+    <div class="card">
+      <h2>フレーミング効果（Levin &amp; Gaeth, 1988 ／ 割引 vs 割増）</h2>
+      <div class="grid-2">
+        <div>
+          <h3>① 牛ひき肉の表示（試食の有無も切替）</h3>
+          <div class="btn-row">
+            <button class="btn active-mode" id="mt-lean" onclick="setMeat('lean')">「赤身 75%」</button>
+            <button class="btn secondary" id="mt-fat" onclick="setMeat('fat')">「脂身 25%」</button>
+            <button class="btn secondary" id="mt-taste" onclick="toggleTaste()">試食あり：OFF</button>
+          </div>
+          <div id="mt-res" class="callout"></div>
+        </div>
+        <div>
+          <h3>② ゴルフ場料金の表現</h3>
+          <div class="btn-row">
+            <button class="btn active-mode" id="gl-disc" onclick="setGolf('disc')">平日は20%引き</button>
+            <button class="btn secondary" id="gl-sur" onclick="setGolf('sur')">週末は20%増し</button>
+          </div>
+          <div id="gl-res" class="callout"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>消費者は合理的か？ 洗車スタンプカード（Nunes &amp; Dreze, 2006）</h2>
+      <p>どちらも<strong>「あと8回洗車すれば1回無料」</strong>で完全に同じ条件です。しかし満了率（ゴールまで到達した割合）には大きな差が出ました。</p>
+      <div class="grid-2">
+        <div class="stamp-card">
+          <span class="badge accent">カードA：10回で無料（最初から2個押印済み）</span>
+          <div class="stamp-grid">
+            <div class="stamp-slot filled">済</div><div class="stamp-slot filled">済</div>
+            <div class="stamp-slot">3</div><div class="stamp-slot">4</div><div class="stamp-slot">5</div>
+            <div class="stamp-slot">6</div><div class="stamp-slot">7</div><div class="stamp-slot">8</div>
+            <div class="stamp-slot">9</div><div class="stamp-slot">10</div>
+          </div>
+          <div><strong>満了率：34%</strong>（あと8回だが、すでに20%進んだ感覚＝付与された進捗効果）</div>
+        </div>
+        <div class="stamp-card">
+          <span class="badge">カードB：8回で無料（スタンプ0個から開始）</span>
+          <div class="stamp-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="stamp-slot">1</div><div class="stamp-slot">2</div><div class="stamp-slot">3</div><div class="stamp-slot">4</div>
+            <div class="stamp-slot">5</div><div class="stamp-slot">6</div><div class="stamp-slot">7</div><div class="stamp-slot">8</div>
+          </div>
+          <div><strong>満了率：19%</strong>（必要な洗車回数は同じ8回なのに達成率が約半分）</div>
+        </div>
+      </div>
+      <div class="callout teal" style="margin-top:12px;">
+        <strong>ゴキブリ型チョコ（Hsee, 1999）：</strong>「大きくて2ドルのゴキブリ型チョコ」と「小さくて50セントのハート型チョコ」では、<strong>64%がゴキブリ型を選びました</strong>（素人の合理主義：客観的な数値・お得さを優先）。消費者はときに計算高く、ときに直感的に動きます。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>消費者の認知プロセス（3）「推論・態度・意思決定」スタンドアローン体験教材 ／ 参考文献：Jansson-Boyd (2010)</footer>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- TAB 1 ---
+function pickShampoo(p) {
+  document.getElementById('sh-a').classList.toggle('selected', p === 'A');
+  document.getElementById('sh-b').classList.toggle('selected', p === 'B');
+  document.getElementById('sh-res').innerHTML = `<div class="callout ${p==='B'?'accent':'teal'}">
+    <strong>シャンプー ${p} を選びました。</strong><br>
+    Carpenter ら (1994) の研究では、「髪への効果はない」とわかっていても「シルク配合」という<strong>無関係な属性</strong>があるほうが好まれやすいことが示されています。「シルク → 高級・なめらか」というカテゴリー知識から推論が働き、最初の好みがその後の使用経験の解釈まで都合よく変えてしまいます。
+  </div>`;
+}
+
+let ease1 = null, ease2 = null;
+function renderEaseRatings() {
+  [1, 2].forEach(n => {
+    const cur = n === 1 ? ease1 : ease2;
+    document.getElementById('ease-r' + n).innerHTML = [1,2,3,4,5,6,7].map(v =>
+      `<button class="rate-btn ${cur===v?'active':''}" onclick="setEase(${n},${v})">${v}</button>`
+    ).join('');
+  });
+  const box = document.getElementById('ease-res');
+  if (ease1 !== null && ease2 !== null) {
+    const diff = ease2 - ease1;
+    box.innerHTML = `<strong>評価の変化：2つのとき ${ease1} → 8つのとき ${ease2}（差：${diff >= 0 ? '+'+diff : diff}）</strong><br>
+      8つひねり出すのは難しいため、「なかなか思いつかない＝本当はそれほど好きではないのかも？」と<strong>思い出しにくさ（流暢性・メタ認知的経験）</strong>を判断材料にして評価が下がりやすくなります（Wänke ら, 1997）。`;
+  } else {
+    box.innerHTML = '①と②の両方で1〜7の評価を選ぶと、想起の容易さの効果を確認できます。';
+  }
+}
+function setEase(n, v) { if (n === 1) ease1 = v; else ease2 = v; renderEaseRatings(); }
+
+// --- TAB 2: ELM ---
+let elmMot = true, elmAbi = true;
+function toggleElm(k) {
+  if (k === 'mot') elmMot = !elmMot; else elmAbi = !elmAbi;
+  const bm = document.getElementById('elm-mot-btn');
+  const ba = document.getElementById('elm-abi-btn');
+  bm.textContent = `動機：${elmMot ? '高い（はい）' : '低い（いいえ）'}`;
+  ba.textContent = `能力：${elmAbi ? '高い（はい）' : '低い（いいえ）'}`;
+  bm.className = elmMot ? 'btn active-mode' : 'btn secondary';
+  ba.className = elmAbi ? 'btn active-mode' : 'btn secondary';
+  renderElm();
+}
+function renderElm() {
+  const isCentral = elmMot && elmAbi;
+  document.getElementById('elm-svg').innerHTML = `
+    <rect x="10" y="65" width="110" height="54" rx="7" fill="#fff" stroke="#1b365d" stroke-width="2"/>
+    <text x="65" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#1b365d">説得的メッセージ</text>
+
+    <rect x="160" y="65" width="105" height="54" rx="7" fill="${elmMot?'#fff3eb':'#f1f5f9'}" stroke="${elmMot?'#d96b27':'#64748b'}" stroke-width="2"/>
+    <text x="212" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#1b365d">動機はある？</text>
+    <text x="212" y="106" text-anchor="middle" font-size="11" fill="#d96b27">${elmMot?'はい':'いいえ'}</text>
+
+    <rect x="305" y="65" width="105" height="54" rx="7" fill="${isCentral?'#fff3eb':'#f1f5f9'}" stroke="${isCentral?'#d96b27':'#64748b'}" stroke-width="2" opacity="${elmMot?1:0.35}"/>
+    <text x="357" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#1b365d">能力はある？</text>
+    <text x="357" y="106" text-anchor="middle" font-size="11" fill="#d96b27">${elmAbi?'はい':'いいえ'}</text>
+
+    <rect x="455" y="18" width="170" height="62" rx="8" fill="${isCentral?'#e6f4f3':'#ffffff'}" stroke="${isCentral?'#1d7a74':'#cbd5e1'}" stroke-width="${isCentral?3:1.5}"/>
+    <text x="540" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#1d7a74">中心ルート</text>
+    <text x="540" y="64" text-anchor="middle" font-size="10.5" fill="#334155">論拠の質を吟味（長続き）</text>
+
+    <rect x="455" y="110" width="170" height="62" rx="8" fill="${!isCentral?'#fff3eb':'#ffffff'}" stroke="${!isCentral?'#d96b27':'#cbd5e1'}" stroke-width="${!isCentral?3:1.5}"/>
+    <text x="540" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#d96b27">周辺ルート</text>
+    <text x="540" y="156" text-anchor="middle" font-size="10.5" fill="#334155">手がかりで判断（一時的）</text>
+
+    <line x1="120" y1="92" x2="160" y2="92" stroke="#475569" stroke-width="2"/>
+    <line x1="265" y1="92" x2="305" y2="92" stroke="${elmMot?'#d96b27':'#cbd5e1'}" stroke-width="2"/>
+    <path d="M 410 82 L 455 49" fill="none" stroke="${isCentral?'#1d7a74':'#cbd5e1'}" stroke-width="${isCentral?3:1.5}"/>
+    <path d="M 212 119 L 212 145 L 455 145" fill="none" stroke="${!elmMot?'#d96b27':'#cbd5e1'}" stroke-width="${!elmMot?3:1.5}"/>
+    <path d="M 357 119 L 357 145 L 455 145" fill="none" stroke="${(elmMot && !elmAbi)?'#d96b27':'#cbd5e1'}" stroke-width="${(elmMot && !elmAbi)?3:1.5}"/>
+  `;
+  const d = document.getElementById('elm-desc');
+  d.className = isCentral ? 'callout teal' : 'callout accent';
+  d.innerHTML = isCentral
+    ? '<strong>中心ルートが活性化：</strong>論拠の質（性能・データ・保証）をじっくり吟味します。形成された態度は<strong>強く、長続きし、購買行動を予測しやすい</strong>のが特徴です。'
+    : '<strong>周辺ルートが活性化：</strong>動機または能力が不足しているため、魅力的な送り手・有名人・論拠の数や長さ・口コミ件数などの<strong>周辺手がかり</strong>で判断します。態度は弱く一時的になりやすいです。';
+}
+
+const elmCases = [
+  { q: '① 卒論のために来週までに買わなければならない4年生（PCにくわしい）', ans: 'central', exp: '<strong>中心ルート（動機◯・能力◯）：</strong>性能・価格・保証など論拠の質が効く。' },
+  { q: '② 電車でスマホのSNSを見ながら、なんとなく広告を目にした人', ans: 'periph', exp: '<strong>周辺ルート（動機×）：</strong>有名人・論拠の数・テンポよい語りなどの手がかりが効く。' },
+  { q: '③ 買う気はあるが、専門用語ばかりでスペックが理解できない人', ans: 'periph', exp: '<strong>周辺ルート（能力×）：</strong>動機はあっても処理できないため、店員の権威や口コミ数に頼りやすい。' },
+  { q: '④ 美容家電の広告で肌のきれいなモデルを見た人（高関与）', ans: 'both', exp: '<strong>中心ルートにもなりうる：</strong>「魅力的な送り手」は周辺手がかりにもなるが、美容家電ではモデルの肌自体が「効果の証拠（論拠）」として吟味される（同じ要因が複数の役割をもつ）。' }
+];
+function renderElmQuiz() {
+  document.getElementById('elm-quiz').innerHTML = elmCases.map((c, i) => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;background:#fff;">
+      <div style="font-weight:700;margin-bottom:6px;">${c.q}</div>
+      <div class="btn-row" style="margin:4px 0;">
+        <button class="btn secondary" onclick="ansElmQ(${i},'central')">中心ルート</button>
+        <button class="btn secondary" onclick="ansElmQ(${i},'periph')">周辺ルート</button>
+        <button class="btn secondary" onclick="ansElmQ(${i},'both')">中心にもなりうる（複数役割）</button>
+      </div>
+      <div id="eq-res-${i}"></div>
+    </div>
+  `).join('');
+}
+function ansElmQ(i, p) {
+  const ok = p === elmCases[i].ans;
+  document.getElementById('eq-res-' + i).innerHTML = `<div class="callout ${ok?'teal':'accent'}" style="margin:6px 0 0;"><strong>${ok?'正解！':'解説：'}</strong> ${elmCases[i].exp}</div>`;
+}
+
+// --- TAB 3: Choice Heuristics ---
+const phones = [
+  { name: 'スマホ A（格安）', price: 4, bat: 3, cam: 2, mem: 3 },
+  { name: 'スマホ B（バランス）', price: 3, bat: 4, cam: 4, mem: 4 },
+  { name: 'スマホ C（カメラ特化）', price: 2, bat: 2, cam: 5, mem: 4 },
+  { name: 'スマホ D（大容量・電池）', price: 2, bat: 5, cam: 3, mem: 5 }
+];
+const ruleMeta = {
+  lex: {
+    win: [0], elim: [1,2,3],
+    desc: '<strong>辞書編纂型（Lexicographic）：</strong>もっとも重要な<strong>1つの属性だけ</strong>で決めます。例：「価格の安さ（5段階）」を最重視 → <strong>スマホ A</strong> を即決。'
+  },
+  eba: {
+    win: [1], elim: [0,2,3],
+    desc: '<strong>属性による排除（EBA）：</strong>重要な属性から順に基準未満をふるい落とします。例：まず「カメラ 4以上」で A・D を排除 → 次に「電池 3以上」で C を排除 → <strong>スマホ B</strong> が残る。'
+  },
+  add: {
+    win: [1], elim: [0,2,3],
+    desc: '<strong>加算差型（Additive Difference）：</strong>2機種ずつ属性の差に重要度（例：電池×2、他×1）を掛けて足し合わせます。総合バランスに優れる <strong>スマホ B</strong> が勝利。'
+  },
+  con: {
+    win: [1], elim: [0,2,3],
+    desc: '<strong>連結型（Conjunctive）：</strong><strong>すべての属性</strong>に最低ライン（例：すべて3以上）を設け、全部クリアしたものを選びます。全項目3以上の <strong>スマホ B</strong> が合格。'
+  },
+  dis: {
+    win: [2, 3], elim: [0,1],
+    desc: '<strong>分離型（Disjunctive）：</strong>最低よりやや高いラインを設け、<strong>いずれかの属性</strong>で突出した（例：どれか1つでも5点）ものを選びます → <strong>スマホ C</strong>（カメラ5）や <strong>スマホ D</strong>（電池5・容量5）が候補に。'
+  }
+};
+function setChoiceRule(r) {
+  ['lex','eba','add','con','dis'].forEach(k => document.getElementById('ch-'+k).className = k===r ? 'btn active-mode' : 'btn secondary');
+  const m = ruleMeta[r];
+  let html = '<tr><th>機種</th><th>安さ(5点満点)</th><th>電池持ち</th><th>カメラ性能</th><th>容量</th><th>判定</th></tr>';
+  phones.forEach((p, i) => {
+    const isWin = m.win.includes(i);
+    html += `<tr class="${isWin ? 'win' : 'elim'}"><td>${p.name}</td><td>${p.price}</td><td>${p.bat}</td><td>${p.cam}</td><td>${p.mem}</td><td>${isWin ? '★ 選択' : '除外'}</td></tr>`;
+  });
+  document.getElementById('phone-tbl').innerHTML = html;
+  document.getElementById('ch-desc').innerHTML = m.desc;
+}
+
+// --- TAB 4: Framing ---
+let meatMode = 'lean', meatTaste = false;
+function setMeat(m) {
+  meatMode = m;
+  document.getElementById('mt-lean').className = m === 'lean' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('mt-fat').className = m === 'fat' ? 'btn active-mode' : 'btn secondary';
+  renderMeat();
+}
+function toggleTaste() {
+  meatTaste = !meatTaste;
+  const b = document.getElementById('mt-taste');
+  b.textContent = `試食あり：${meatTaste ? 'ON' : 'OFF'}`;
+  b.className = meatTaste ? 'btn active-mode' : 'btn secondary';
+  renderMeat();
+}
+function renderMeat() {
+  const el = document.getElementById('mt-res');
+  if (meatTaste) {
+    el.className = 'callout teal';
+    el.innerHTML = '<strong>試食あり：</strong>実際に食べて確かめると（直接経験）、表示が「赤身75%」でも「脂身25%」でも評価の差は大きく縮まります（Levin &amp; Gaeth, 1988）。';
+  } else if (meatMode === 'lean') {
+    el.className = 'callout teal';
+    el.innerHTML = '<strong>「赤身 75%」表示（試食なし）：</strong>中身は同じなのに、ヘルシーで高品質・おいしそうと<strong>好意的に評価</strong>されやすくなります。';
+  } else {
+    el.className = 'callout danger';
+    el.innerHTML = '<strong>「脂身 25%」表示（試食なし）：</strong>数学的には「赤身75%」とまったく同じですが、脂っこい・不健康という連想が働き評価が下がります。';
+  }
+}
+function setGolf(m) {
+  document.getElementById('gl-disc').className = m === 'disc' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('gl-sur').className = m === 'sur' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('gl-res').className = m === 'disc' ? 'callout teal' : 'callout danger';
+  document.getElementById('gl-res').innerHTML = m === 'disc'
+    ? '<strong>「平日は20%引き（週末が通常料金）」：</strong>支払う金額の差は同じでも、消費者は「お得・公平だ」と感じやすくなります。'
+    : '<strong>「週末は20%増し（平日が通常料金）」：</strong>同じ価格差なのに「損をさせられている・不公平だ」と感じやすくなります。';
+}
+
+renderEaseRatings();
+renderElm();
+renderElmQuiz();
+setChoiceRule('lex');
+renderMeat();
+setGolf('disc');
+</script>
+</body>
+</html>
